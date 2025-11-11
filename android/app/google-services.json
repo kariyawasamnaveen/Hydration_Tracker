@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "902919629149",
+    "project_id": "hydrotracker-5cd44",
+    "storage_bucket": "hydrotracker-5cd44.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:902919629149:android:f2d8e8a638eda2328b60b4",
+        "android_client_info": {
+          "package_name": "com.example.hydration_tracker"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBouTPgiT_W0JQPgLXlHPoSWxk-FTuI4Lc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
