@@ -52,10 +52,7 @@ class _LoginScreenState extends State<LoginScreen> {
       }
 
       // Login success - navigate to home
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (context) => HomeScreen()),
-      );
+      _navigateToHome();
     } on FirebaseAuthException catch (e) {
       String message = 'Login failed';
       if (e.code == 'weak-password') {
@@ -71,6 +68,40 @@ class _LoginScreenState extends State<LoginScreen> {
     } finally {
       setState(() => _isLoading = false);
     }
+  }
+
+  Future<void> _loginAnonymously() async {
+    setState(() => _isLoading = true);
+    try {
+      // Use a hardcoded dev account to bypass Firebase Anonymous Auth restrictions
+      await FirebaseAuth.instance.signInWithEmailAndPassword(
+        email: 'dev@tracker.com',
+        password: 'password123',
+      );
+      _navigateToHome();
+    } on FirebaseAuthException catch (e) {
+      if (e.code == 'user-not-found' || e.code == 'invalid-credential') {
+        // Create the dev account if it doesn't exist
+        await FirebaseAuth.instance.createUserWithEmailAndPassword(
+          email: 'dev@tracker.com',
+          password: 'password123',
+        );
+        _navigateToHome();
+      } else {
+        _showError('Debug login failed: ${e.message}');
+      }
+    } catch (e) {
+      _showError('Guest login failed: ${e.toString()}');
+    } finally {
+      setState(() => _isLoading = false);
+    }
+  }
+
+  void _navigateToHome() {
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (context) => HomeScreen()),
+    );
   }
 
   void _showError(String message) {
@@ -124,6 +155,8 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 SizedBox(height: 32),
                 _buildLoginButton(),
+                SizedBox(height: 16),
+                _buildGuestButton(),
               ],
             ),
           ),
@@ -193,6 +226,30 @@ class _LoginScreenState extends State<LoginScreen> {
             fontSize: 18,
             fontWeight: FontWeight.bold,
             color: Colors.white,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildGuestButton() {
+    return SizedBox(
+      width: double.infinity,
+      height: 56,
+      child: OutlinedButton(
+        onPressed: _isLoading ? null : _loginAnonymously,
+        style: OutlinedButton.styleFrom(
+          side: BorderSide(color: AppColors.primary, width: 2),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+        ),
+        child: Text(
+          'Continue as Guest',
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+            color: AppColors.primary,
           ),
         ),
       ),

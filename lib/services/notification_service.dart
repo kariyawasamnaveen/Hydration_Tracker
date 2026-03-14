@@ -10,6 +10,22 @@ class NotificationService {
   final FlutterLocalNotificationsPlugin _notifications =
   FlutterLocalNotificationsPlugin();
 
+  // lib/services/notification_service.dart
+
+  Future<void> scheduleCustomReminders(List<int> hours) async {
+    await cancelAllReminders();
+
+    for (int hour in hours) {
+      await _scheduleNotification(
+        id: hour,
+        title: '💧 Time to Hydrate!',
+        body: 'Remember to drink water and stay hydrated.',
+        hour: hour,
+      );
+    }
+    print('✅ Custom reminders scheduled: $hours');
+  }
+
   Future<void> initialize() async {
     tz.initializeTimeZones();
 

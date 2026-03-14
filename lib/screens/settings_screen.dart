@@ -5,6 +5,7 @@ import '../services/local_storage_service.dart';
 import '../services/notification_service.dart';
 import '../utils/app_colors.dart';
 import 'login_screen.dart';
+import '../widgets/reminder_hours_selector.dart';
 
 class SettingsScreen extends StatefulWidget {
   @override
@@ -14,6 +15,7 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   final LocalStorageService _storage = LocalStorageService();
   final NotificationService _notificationService = NotificationService();
+  List<int> _reminderHours = [8, 12, 18];
 
   double _dailyGoal = 2000;
   double _weight = 70;
@@ -21,6 +23,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   String _gender = 'Male';  // NEW - Gender variable
   bool _remindersEnabled = false;
   bool _isLoading = true;
+
 
   @override
   void initState() {
@@ -34,6 +37,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final activity = await _storage.getActivityLevel();
     final gender = await _storage.getGender();  // NEW - Load gender
     final reminders = await _storage.getRemindersEnabled();
+    final hours = await _storage.getReminderHours();
 
     setState(() {
       _dailyGoal = goal.toDouble();
@@ -42,6 +46,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       _gender = gender;  // NEW - Set gender
       _remindersEnabled = reminders;
       _isLoading = false;
+      _reminderHours = hours;
     });
   }
 
@@ -52,9 +57,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
       await _storage.saveActivityLevel(_activityLevel);
       await _storage.saveGender(_gender);
       await _storage.saveRemindersEnabled(_remindersEnabled);
+      await _storage.saveReminderHours(_reminderHours);
 
       if (_remindersEnabled) {
         await _notificationService.scheduleHourlyReminders();
+        await _notificationService.scheduleCustomReminders(_reminderHours);
       } else {
         await _notificationService.cancelAllReminders();
       }
@@ -191,6 +198,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   _buildRecommendationCard(),
                   SizedBox(height: 12),
                   _buildReminderSection(),
+                  SizedBox(height: 12),
+                  _remindersEnabled
+                      ? ReminderHoursSelector(
+                    selectedHours: _reminderHours,
+                    onChanged: (hours) {
+                      setState(() => _reminderHours = hours);
+                    },
+                  )
+                      : SizedBox(),
                   SizedBox(height: 24),
                   _buildSectionHeader('App Information'),
                   SizedBox(height: 12),
@@ -793,6 +809,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
     );
   }
+
+
 
   Widget _buildReminderSection() {
     return Container(

@@ -9,8 +9,9 @@ class LocalStorageService {
   static const String _keyGoal = 'daily_goal';
   static const String _keyWeight = 'weight';
   static const String _keyActivity = 'activity_level';
-  static const String _keyGender = 'gender';  // NEW
+  static const String _keyGender = 'gender';
   static const String _keyReminders = 'reminders_enabled';
+  static const String _keyReminderHours = 'reminder_hours';
 
   // Save today's intake
   Future<void> saveIntake(WaterIntake intake) async {
@@ -199,7 +200,7 @@ class LocalStorageService {
     }
   }
 
-  // Gender - NEW
+  // Gender
   Future<void> saveGender(String gender) async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -220,7 +221,7 @@ class LocalStorageService {
     }
   }
 
-  // Reminders
+  // Reminders enabled
   Future<void> saveRemindersEnabled(bool enabled) async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -238,6 +239,31 @@ class LocalStorageService {
     } catch (e) {
       print('❌ Reminders load error: $e');
       return false;
+    }
+  }
+
+  // Reminder hours - NEW
+  Future<void> saveReminderHours(List<int> hours) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList(
+        _keyReminderHours,
+        hours.map((h) => h.toString()).toList(),
+      );
+      print('✅ Reminder hours saved: $hours');
+    } catch (e) {
+      print('❌ Save error: $e');
+    }
+  }
+
+  Future<List<int>> getReminderHours() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final hours = prefs.getStringList(_keyReminderHours) ?? ['8', '12', '18'];
+      return hours.map((h) => int.parse(h)).toList();
+    } catch (e) {
+      print('❌ Load error: $e');
+      return [8, 12, 18];
     }
   }
 }
